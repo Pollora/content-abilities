@@ -1,0 +1,10 @@
+{
+    "profile": "core",
+    "mode": "enforce",
+    "ratchet": {
+        "phpstan_level": 8,
+        "phpstan_baseline": 0,
+        "coverage": 98,
+        "type_coverage": 100
+    }
+}

@@ -1,0 +1,267 @@
+# Copyright (C) 2026 AmphiBee
+# This file is distributed under the MIT.
+msgid ""
+msgstr ""
+"Project-Id-Version: pollora-content-abilities\n"
+"Report-Msgid-Bugs-To: https://github.com/Pollora/content-abilities/issues\n"
+"POT-Creation-Date: 2026-12-16 18:09+0100\n"
+"PO-Revision-Date: 2026-08-27 12:00+0000\n"
+"Last-Translator: AmphiBee\n"
+"Language-Team: AmphiBee\n"
+"Language: it_IT\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: pollora-content-abilities\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. translators: 1: kind of record, 2: identifier that was looked up.
+#: src/Adapter/Out/WordPress/Failure.php:42
+#, php-format
+msgid "No %1$s found for \"%2$s\"."
+msgstr "Nessun %1$s trovato per «%2$s»."
+
+#. translators: %s: the attempted action.
+#: src/Adapter/Out/WordPress/Failure.php:63
+#, php-format
+msgid "The authenticated user is not allowed to %s."
+msgstr "L'utente autenticato non ha il diritto di %s."
+
+#. translators: 1: the attempted action, 2: the underlying error message.
+#: src/Adapter/Out/WordPress/Failure.php:102
+#, php-format
+msgid "Could not %1$s: %2$s"
+msgstr "Impossibile %1$s: %2$s"
+
+#: src/Adapter/Out/WordPress/Group/ContentGroup.php:51
+msgid "Posts and pages"
+msgstr "Articoli e pagine"
+
+#: src/Adapter/Out/WordPress/Group/ContentGroup.php:60
+msgid ""
+"List, read, create, update and delete posts, pages and custom post types, "
+"and assign their terms."
+msgstr ""
+"Elencare, leggere, creare, modificare ed eliminare articoli, pagine e tipi "
+"di contenuto personalizzati, e assegnare loro i termini."
+
+#: src/Adapter/Out/WordPress/Group/ContentGroup.php:90
+msgid "List posts"
+msgstr "Elencare gli articoli"
+
+#: src/Adapter/Out/WordPress/Group/ContentGroup.php:173
+msgid "Read a post"
+msgstr "Leggere un articolo"
+
+#: src/Adapter/Out/WordPress/Group/ContentGroup.php:201
+msgid "List pages"
+msgstr "Elencare le pagine"
+
+#: src/Adapter/Out/WordPress/Group/ContentGroup.php:246
+msgid "Create a post"
+msgstr "Creare un articolo"
+
+#: src/Adapter/Out/WordPress/Group/ContentGroup.php:342
+msgid "Update a post"
+msgstr "Modificare un articolo"
+
+#: src/Adapter/Out/WordPress/Group/ContentGroup.php:444
+msgid "Delete a post"
+msgstr "Eliminare un articolo"
+
+#: src/Adapter/Out/WordPress/Group/ContentGroup.php:486
+msgid "Set post terms"
+msgstr "Assegnare termini a un contenuto"
+
+#: src/Adapter/Out/WordPress/Group/MediaGroup.php:50
+msgid "Media library"
+msgstr "Libreria media"
+
+#: src/Adapter/Out/WordPress/Group/MediaGroup.php:59
+msgid ""
+"List attachments, import files from a URL, edit attachment metadata, and "
+"delete attachments."
+msgstr ""
+"Elencare i file, importarli da una URL, modificarne i metadati ed eliminarli."
+
+#: src/Adapter/Out/WordPress/Group/MediaGroup.php:92
+msgid "Set a featured image"
+msgstr "Impostare un'immagine in evidenza"
+
+#: src/Adapter/Out/WordPress/Group/MediaGroup.php:163
+msgid "List media"
+msgstr "Elencare i file"
+
+#: src/Adapter/Out/WordPress/Group/MediaGroup.php:212
+msgid "Import media from a URL"
+msgstr "Importare un file da una URL"
+
+#: src/Adapter/Out/WordPress/Group/MediaGroup.php:325
+msgid "Update media metadata"
+msgstr "Modificare i metadati di un file"
+
+#: src/Adapter/Out/WordPress/Group/MediaGroup.php:387
+msgid "Delete media"
+msgstr "Eliminare un file"
+
+#: src/Adapter/Out/WordPress/Group/NavigationGroup.php:46
+msgid "Navigation menus"
+msgstr "Menu di navigazione"
+
+#: src/Adapter/Out/WordPress/Group/NavigationGroup.php:55
+msgid ""
+"Read and edit classic navigation menus, their items and their theme "
+"locations."
+msgstr ""
+"Leggere e modificare i menu classici, le loro voci e le loro posizioni nel "
+"tema."
+
+#: src/Adapter/Out/WordPress/Group/NavigationGroup.php:86
+msgid "List menus"
+msgstr "Elencare i menu"
+
+#: src/Adapter/Out/WordPress/Group/NavigationGroup.php:121
+msgid "Read menu items"
+msgstr "Leggere le voci di un menu"
+
+#: src/Adapter/Out/WordPress/Group/NavigationGroup.php:167
+msgid "List menu locations"
+msgstr "Elencare le posizioni dei menu"
+
+#: src/Adapter/Out/WordPress/Group/NavigationGroup.php:204
+msgid "Create a menu"
+msgstr "Creare un menu"
+
+#: src/Adapter/Out/WordPress/Group/NavigationGroup.php:239
+msgid "Add a menu item"
+msgstr "Aggiungere una voce di menu"
+
+#: src/Adapter/Out/WordPress/Group/NavigationGroup.php:321
+msgid "Update a menu item"
+msgstr "Modificare una voce di menu"
+
+#: src/Adapter/Out/WordPress/Group/NavigationGroup.php:409
+msgid "Delete a menu item"
+msgstr "Eliminare una voce di menu"
+
+#: src/Adapter/Out/WordPress/Group/NavigationGroup.php:463
+msgid "Assign a menu to a location"
+msgstr "Assegnare un menu a una posizione"
+
+#: src/Adapter/Out/WordPress/Group/SiteGroup.php:55
+msgid "Site information"
+msgstr "Informazioni del sito"
+
+#: src/Adapter/Out/WordPress/Group/SiteGroup.php:64
+msgid ""
+"Read site information, registered post types and the active theme, and "
+"update the site title and tagline."
+msgstr ""
+"Leggere le informazioni del sito, i tipi di contenuto registrati e il tema "
+"attivo, e modificare il titolo e il motto del sito."
+
+#: src/Adapter/Out/WordPress/Group/SiteGroup.php:103
+msgid "Read site information"
+msgstr "Leggere le informazioni del sito"
+
+#: src/Adapter/Out/WordPress/Group/SiteGroup.php:142
+msgid "List post types"
+msgstr "Elencare i tipi di contenuto"
+
+#: src/Adapter/Out/WordPress/Group/SiteGroup.php:206
+msgid "Update a site option"
+msgstr "Modificare un'impostazione del sito"
+
+#: src/Adapter/Out/WordPress/Group/TaxonomyGroup.php:45
+msgid "Taxonomies and terms"
+msgstr "Tassonomie e termini"
+
+#: src/Adapter/Out/WordPress/Group/TaxonomyGroup.php:54
+msgid "List taxonomies, read their terms, and create or delete terms."
+msgstr ""
+"Elencare le tassonomie, leggerne i termini, e creare o eliminare termini."
+
+#: src/Adapter/Out/WordPress/Group/TaxonomyGroup.php:81
+msgid "List taxonomies"
+msgstr "Elencare le tassonomie"
+
+#: src/Adapter/Out/WordPress/Group/TaxonomyGroup.php:122
+msgid "List terms"
+msgstr "Elencare i termini"
+
+#: src/Adapter/Out/WordPress/Group/TaxonomyGroup.php:192
+msgid "Create a term"
+msgstr "Creare un termine"
+
+#: src/Adapter/Out/WordPress/Group/TaxonomyGroup.php:262
+msgid "Delete a term"
+msgstr "Eliminare un termine"
+
+#: src/Adapter/Out/WordPress/Group/UserGroup.php:46
+#: src/ContentAbilities.php:177
+msgid "Users"
+msgstr "Utenti"
+
+#: src/Adapter/Out/WordPress/Group/UserGroup.php:55
+msgid ""
+"Read the user list and individual profiles. Never writes: no account "
+"creation, role change or password reset."
+msgstr ""
+"Leggere l'elenco degli utenti e i singoli profili. Non scrive mai: nessuna "
+"creazione di account, nessun cambio di ruolo, nessun reset di password."
+
+#: src/Adapter/Out/WordPress/Group/UserGroup.php:80
+msgid "List users"
+msgstr "Elencare gli utenti"
+
+#: src/Adapter/Out/WordPress/Group/UserGroup.php:124
+msgid "Read a user"
+msgstr "Leggere un utente"
+
+#: src/ContentAbilities.php:173
+msgid "Content"
+msgstr "Contenuti"
+
+#: src/ContentAbilities.php:174
+msgid "Taxonomy"
+msgstr "Tassonomia"
+
+#: src/ContentAbilities.php:175
+msgid "Media"
+msgstr "Media"
+
+#: src/ContentAbilities.php:176
+msgid "Navigation"
+msgstr "Navigazione"
+
+#: src/ContentAbilities.php:178
+msgid "Site"
+msgstr "Sito"
+
+#: src/ContentAbilities.php:185
+msgid "Read and write posts, pages and other post types."
+msgstr "Leggere e scrivere articoli, pagine e altri tipi di contenuto."
+
+#: src/ContentAbilities.php:186
+msgid "Read and write categories, tags and custom taxonomy terms."
+msgstr ""
+"Leggere e scrivere categorie, tag e termini di tassonomie personalizzate."
+
+#: src/ContentAbilities.php:187
+msgid "Read and write media library attachments."
+msgstr "Leggere e scrivere i file della libreria media."
+
+#: src/ContentAbilities.php:188
+msgid "Read and write navigation menus and their items."
+msgstr "Leggere e scrivere i menu di navigazione e le loro voci."
+
+#: src/ContentAbilities.php:189
+msgid "Read user accounts."
+msgstr "Leggere gli account utente."
+
+#: src/ContentAbilities.php:190
+msgid "Read site information and update a restricted set of options."
+msgstr ""
+"Leggere le informazioni del sito e modificare un insieme ristretto di "
+"impostazioni."
