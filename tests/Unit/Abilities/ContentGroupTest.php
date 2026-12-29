@@ -442,7 +442,8 @@ describe('create-post', function (): void {
 
         H::run(contentAbility('create-post'), ['title' => 'T', 'content' => $markup]);
 
-        expect($captured['post_content'])->toBe($markup);
+        // WordPress takes one level of slashes off what it is given.
+        expect(wp_unslash($captured['post_content']))->toBe($markup);
     });
 
     it('sanitises the slug', function (): void {
@@ -514,6 +515,14 @@ describe('create-post', function (): void {
         $captured = [];
         stageInsert($captured);
         Functions\expect('update_post_meta')->once()->with(31, '_wp_page_template', 'template-wide.php');
+        Functions\when('wp_get_theme')->justReturn(new class
+        {
+            /** @return array<string, string> */
+            public function get_page_templates(mixed $post, string $postType): array
+            {
+                return ['template-wide.php' => 'Wide'];
+            }
+        });
 
         H::run(contentAbility('create-post'), ['title' => 'T', 'page_template' => '  <b>template-wide.php</b> ']);
     });
