@@ -7,6 +7,8 @@ namespace Pollora\ContentAbilities\Adapter\Out\WordPress\Group;
 use Pollora\Abilities\Domain\Model\Behaviour;
 use Pollora\Abilities\Domain\Model\Input;
 use Pollora\Abilities\Domain\Schema\SchemaBuilder;
+use Pollora\ContentAbilities\Adapter\Out\WordPress\Changes\NavigationPreviews;
+use Pollora\ContentAbilities\Adapter\Out\WordPress\Changes\Plan;
 use Pollora\ContentAbilities\Adapter\Out\WordPress\Failure;
 use Pollora\ContentAbilities\Domain\Contracts\AbilityGroup;
 use Pollora\ContentAbilities\Domain\Model\AbilityCategory;
@@ -222,6 +224,7 @@ final class NavigationGroup implements AbilityGroup
                 return ['id' => (int) $menuId, 'name' => $name];
             },
             permission: static fn (): bool => current_user_can('edit_theme_options'),
+            preview: Plan::preview(NavigationPreviews::createMenu(...)),
         );
     }
 
@@ -304,6 +307,7 @@ final class NavigationGroup implements AbilityGroup
                 return ['id' => (int) $itemId, 'menu_id' => $menu->term_id];
             },
             permission: static fn (): bool => current_user_can('edit_theme_options'),
+            preview: Plan::preview(NavigationPreviews::addMenuItem(...)),
         );
     }
 
@@ -392,6 +396,7 @@ final class NavigationGroup implements AbilityGroup
             },
             permission: static fn (): bool => current_user_can('edit_theme_options'),
             behaviour: Behaviour::Updates,
+            preview: Plan::preview(NavigationPreviews::updateMenuItem(...)),
         );
     }
 
@@ -446,6 +451,7 @@ final class NavigationGroup implements AbilityGroup
             },
             permission: static fn (): bool => current_user_can('edit_theme_options'),
             behaviour: Behaviour::Deletes,
+            preview: Plan::preview(NavigationPreviews::deleteMenuItem(...)),
         );
     }
 
@@ -498,6 +504,7 @@ final class NavigationGroup implements AbilityGroup
             },
             permission: static fn (): bool => current_user_can('edit_theme_options'),
             behaviour: Behaviour::Updates,
+            preview: Plan::preview(NavigationPreviews::assignMenuLocation(...)),
         );
     }
 

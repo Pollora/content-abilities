@@ -7,6 +7,8 @@ namespace Pollora\ContentAbilities\Adapter\Out\WordPress\Group;
 use Pollora\Abilities\Domain\Model\Behaviour;
 use Pollora\Abilities\Domain\Model\Input;
 use Pollora\Abilities\Domain\Schema\SchemaBuilder;
+use Pollora\ContentAbilities\Adapter\Out\WordPress\Changes\MediaPreviews;
+use Pollora\ContentAbilities\Adapter\Out\WordPress\Changes\Plan;
 use Pollora\ContentAbilities\Adapter\Out\WordPress\Failure;
 use Pollora\ContentAbilities\Adapter\Out\WordPress\Formatting\PostFormatter;
 use Pollora\ContentAbilities\Adapter\Out\WordPress\PostTypes;
@@ -146,6 +148,7 @@ final class MediaGroup implements AbilityGroup
                 return $attachmentId === 0 || PostTypes::canReadPost($attachmentId);
             },
             behaviour: Behaviour::Updates,
+            preview: Plan::preview(MediaPreviews::setFeaturedImage(...)),
         );
     }
 
@@ -308,6 +311,7 @@ final class MediaGroup implements AbilityGroup
 
                 return $postId === 0 || PostTypes::canEditPost($postId);
             },
+            preview: Plan::preview(MediaPreviews::uploadFromUrl(...)),
         );
     }
 
@@ -370,6 +374,7 @@ final class MediaGroup implements AbilityGroup
             },
             permission: static fn (Input $input): bool => PostTypes::canEditPost($input->id('id')),
             behaviour: Behaviour::Updates,
+            preview: Plan::preview(MediaPreviews::updateMedia(...)),
         );
     }
 
@@ -407,6 +412,7 @@ final class MediaGroup implements AbilityGroup
             },
             permission: static fn (Input $input): bool => PostTypes::canDeletePost($input->id('id')),
             behaviour: Behaviour::Deletes,
+            preview: Plan::preview(MediaPreviews::deleteMedia(...)),
         );
     }
 

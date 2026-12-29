@@ -7,6 +7,8 @@ namespace Pollora\ContentAbilities\Adapter\Out\WordPress\Group;
 use Pollora\Abilities\Domain\Model\Behaviour;
 use Pollora\Abilities\Domain\Model\Input;
 use Pollora\Abilities\Domain\Schema\SchemaBuilder;
+use Pollora\ContentAbilities\Adapter\Out\WordPress\Changes\Plan;
+use Pollora\ContentAbilities\Adapter\Out\WordPress\Changes\TermPreviews;
 use Pollora\ContentAbilities\Adapter\Out\WordPress\Failure;
 use Pollora\ContentAbilities\Domain\Contracts\AbilityGroup;
 use Pollora\ContentAbilities\Domain\Model\AbilityCategory;
@@ -245,6 +247,7 @@ final class TaxonomyGroup implements AbilityGroup
 
                 return $taxonomy !== false && current_user_can($taxonomy->cap->manage_terms);
             },
+            preview: Plan::preview(TermPreviews::createTerm(...)),
         );
     }
 
@@ -298,6 +301,7 @@ final class TaxonomyGroup implements AbilityGroup
                 return $taxonomy !== false && current_user_can($taxonomy->cap->delete_terms);
             },
             behaviour: Behaviour::Deletes,
+            preview: Plan::preview(TermPreviews::deleteTerm(...)),
         );
     }
 

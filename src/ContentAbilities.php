@@ -163,6 +163,7 @@ final class ContentAbilities
             behaviour: $definition->behaviour,
             // What the discovery of the MCP Adapter looks for.
             meta: ['mcp' => ['public' => true, 'type' => 'tool']],
+            preview: $definition->preview,
         );
     }
 

@@ -25,6 +25,14 @@ This publishes `acme/get-posts`, `acme/get-terms` and the other reading abilitie
 
 The second argument picks the groups: `content`, `taxonomy`, `media`, `navigation`, `site` and `users`. Users are left out by default, since listing them exposes login names and roles.
 
+## Previewing and undoing a write
+
+Every writing ability carries a [`Preview`](https://github.com/Pollora/abilities#saying-what-a-write-would-change): what a call would change, without writing anything, and a way to put it back. [pollora/adi](https://github.com/Pollora/adi) uses it to record each write of an agent.
+
+Removing for good cannot be undone: deleting a term, a media file or a menu item, and deleting a post with `force` (or on a site without a bin). Putting a value back is a write like any other: it runs as the current user, whose rights the caller checks, and WordPress filters the content as it would for them.
+
+A group of your own gives its writing abilities a `Preview` through the `preview` argument of `AbilityDefinition::writing()`. Without one, pollora/adi takes the ability for one that cannot be undone.
+
 ## Filters
 
 | Filter | Decides |
