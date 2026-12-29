@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-29
+
 ### Fixed
 
 - Backslashes are no longer lost when a post, a term, a menu, a menu item, a media or a meta value is written, block JSON included.
