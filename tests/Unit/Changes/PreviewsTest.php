@@ -68,6 +68,14 @@ it('takes the id of what a call created from what it answered', function (): voi
 
 it('announces a new post with everything it will hold, and the tags it creates', function (): void {
     $site = aSite();
+    Functions\when('wp_get_theme')->justReturn(new class
+    {
+        /** @return array<string, string> */
+        public function get_page_templates(mixed $post, string $postType): array
+        {
+            return ['wide.php' => 'Wide'];
+        }
+    });
 
     $changes = preview('create-post', ['title' => 'New', 'categories' => ['news'], 'tags' => ['Known', 'Fresh'], 'page_template' => 'wide.php', 'featured_image' => 8, 'meta' => ['mood' => 'calm']]);
 

@@ -186,7 +186,7 @@ final class PostPreviews
         $changes = [];
 
         foreach ($input->filled('tags') ? array_unique($input->stringList('tags')) : [] as $name) {
-            if (! term_exists($name, 'post_tag')) {
+            if (! term_exists(wp_slash($name), 'post_tag')) {
                 $changes[] = self::newTerm('post_tag', $name);
             }
         }

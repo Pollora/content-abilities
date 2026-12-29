@@ -115,6 +115,16 @@ final class PostWrite
             }
         }
 
+        if ($input->filled('page_template')) {
+            $template = sanitize_text_field($input->string('page_template'));
+            $post = $postId === null ? null : get_post($postId);
+
+            // Saved unchecked, a template the theme lacks makes every later update fail.
+            if ($template !== 'default' && ! isset(wp_get_theme()->get_page_templates($post, $postType)[$template])) {
+                return Failure::invalid(sprintf('The active theme has no page template "%s" for the post type "%s". Pass "default" to use none.', $template, $postType));
+            }
+        }
+
         // Meta is validated here, ahead of the write, so that a refused field
         // does not leave a post saved with the rest of the request applied.
         $metaChecked = PostMeta::check($postType, $input->map('meta'), $postId);
@@ -150,7 +160,7 @@ final class PostWrite
             }
 
             foreach ($input->stringList('tags') as $name) {
-                if (! term_exists($name, 'post_tag')) {
+                if (! term_exists(wp_slash($name), 'post_tag')) {
                     $denied = self::requireTermCapability('post_tag', 'edit_terms', 'create tags');
 
                     if ($denied instanceof \WP_Error) {
@@ -200,7 +210,7 @@ final class PostWrite
     }
 
     /**
-     * @return array<string, mixed> The slug, the parent and the position, when asked for.
+     * @return array<string, mixed> The slug, the template, the parent and the position, when asked for.
      */
     private static function placement(Input $input): array
     {
@@ -208,6 +218,12 @@ final class PostWrite
 
         if ($input->filled('slug')) {
             $data['post_name'] = sanitize_title($input->string('slug'));
+        }
+
+        // Given to WordPress too: it refuses to save a post whose stored template the
+        // theme lacks, so a new one has to come with the write that replaces it.
+        if ($input->filled('page_template')) {
+            $data['page_template'] = sanitize_text_field($input->string('page_template'));
         }
 
         if ($input->has('parent')) {

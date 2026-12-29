@@ -189,7 +189,7 @@ final class PostMeta
         }
 
         foreach ($values as $key => $value) {
-            update_post_meta($postId, (string) $key, $value);
+            update_post_meta($postId, (string) $key, wp_slash($value));
         }
 
         return true;
