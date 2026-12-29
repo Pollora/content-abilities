@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Backslashes are no longer lost when a post, a term, a menu, a menu item, a media or a meta value is written, block JSON included.
+- `create-post` and `update-post` refuse a page template the active theme lacks. It used to be stored, after which every later update of the post failed.
+
 ## [0.2.0] - 2026-12-29
 
 ### Added
