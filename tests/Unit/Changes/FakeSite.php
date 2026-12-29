@@ -163,6 +163,10 @@ final class FakeSite
         Functions\when('wp_check_filetype')->alias(static fn (string $file): array => ['type' => str_ends_with($file, '.png') ? 'image/png' : false]);
         Functions\when('get_gmt_from_date')->returnArg(1);
         Functions\when('wp_slash')->returnArg(1);
+        Functions\when('wp_get_nav_menu_items')->alias(fn (int $menu): array => array_keys(array_filter($this->relations, static fn (array $of): bool => in_array($menu, $of['nav_menu'] ?? [], true))));
+        Functions\when('get_objects_in_term')->alias(fn (int $term, string $taxonomy): array => array_keys(array_filter($this->relations, static fn (array $of): bool => in_array($term, $of[$taxonomy] ?? [], true))));
+        Functions\when('get_term_children')->alias(fn (int $id): array => array_keys(array_filter($this->terms, static fn (\WP_Term $term): bool => $term->parent === $id)));
+        Functions\when('get_post_status')->alias(fn (int $id): string|false => $this->posts[$id]->post_status ?? false);
     }
 
     private function writes(): void

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Pollora\ContentAbilities\Adapter\Out\WordPress\Changes\ObjectState;
+use Pollora\ContentAbilities\Adapter\Out\WordPress\Changes\Plan;
 use Pollora\ContentAbilities\Tests\Unit\Changes\FakeSite;
 
 beforeEach(function (): void {
@@ -47,13 +48,13 @@ it('writes the earlier values of a post back', function (): void {
     $this->site->post(5, ['post_status' => 'trash']);
 
     $restored = ObjectState::restore('post', '5', [
-        'post_type' => 'post', 'post_status' => 'draft', 'post_date' => '2026-01-01 10:00:00',
+        'post_type' => 'post', 'post_status' => 'draft', 'post_date' => '2026-01-01 10:00:00', 'post_date_gmt' => '0000-00-00 00:00:00',
         'page_template' => 'wide.php', 'featured_image' => 8, 'terms:category' => [1], 'meta:mood' => ['a', 'b'],
     ]);
 
     expect($restored)->toBeTrue()
         ->and($this->site->written())->toBe(['wp_untrash_post', 'update_post_meta', 'wp_update_post', 'set_post_thumbnail', 'wp_set_object_terms', 'delete_post_meta', 'add_post_meta', 'add_post_meta'])
-        ->and($this->site->arguments('wp_update_post')[0])->toBe(['ID' => 5, 'post_status' => 'draft', 'post_date' => '2026-01-01 10:00:00', 'post_date_gmt' => '2026-01-01 10:00:00', 'edit_date' => true]);
+        ->and($this->site->arguments('wp_update_post')[0])->toBe(['ID' => 5, 'post_status' => 'draft', 'post_date' => '2026-01-01 10:00:00', 'post_date_gmt' => '0000-00-00 00:00:00', 'edit_date' => true]);
 });
 
 it('removes a template and a featured image that were not there', function (): void {
@@ -163,4 +164,27 @@ it('puts a menu location back, or empties it, for the active theme only', functi
         ->and(array_column($this->site->calls, 1))->toBe([['nav_menu_locations', ['primary' => 3]], ['nav_menu_locations', []]])
         ->and(ObjectState::restore('menu_location', 'other:primary', ['menu_id' => 3]))->toBeInstanceOf(WP_Error::class)
         ->and(ObjectState::restore('unknown', '1', null))->toBeInstanceOf(WP_Error::class);
+});
+
+it('leaves a created term or menu in place once somebody else relies on it', function (): void {
+    $this->site->term(1, 'category', 'News', 'news');
+    $this->site->term(2, 'category', 'Child', 'child')->parent = 1;
+    $this->site->term(3, 'nav_menu', 'Main', 'main');
+    $this->site->term(4, 'post_tag', 'Tag', 'tag');
+    $this->site->post(5);
+    $this->site->relations[5]['post_tag'] = [4];
+    $this->site->item(20, 3);
+
+    expect(ObjectState::restore('term', '1', null))->toBeInstanceOf(WP_Error::class)
+        ->and(ObjectState::restore('term', '4', null))->toBeInstanceOf(WP_Error::class)
+        ->and(ObjectState::restore('menu', '3', null))->toBeInstanceOf(WP_Error::class)
+        ->and($this->site->written())->toBe([]);
+
+    $this->site->posts[5]->post_status = 'trash';
+
+    expect(ObjectState::restore('term', '4', null))->toBeTrue();
+});
+
+it('builds a preview that can restore', function (): void {
+    expect(Plan::preview(static fn (): array => []))->not->toBeNull();
 });

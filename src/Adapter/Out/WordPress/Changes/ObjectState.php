@@ -35,7 +35,7 @@ final class ObjectState
     /** @var list<string> */
     public const array POST_COLUMNS = [
         'post_type', 'post_status', 'post_title', 'post_content', 'post_excerpt',
-        'post_name', 'post_date', 'post_parent', 'menu_order',
+        'post_name', 'post_date', 'post_date_gmt', 'post_parent', 'menu_order',
     ];
 
     /** @var list<string> */
@@ -102,7 +102,7 @@ final class ObjectState
 
         foreach ($fields as $field) {
             if (in_array($field, self::POST_COLUMNS, true)) {
-                $state[$field] = in_array($field, ['post_parent', 'menu_order'], true) ? (int) $post->{$field} : (string) $post->{$field};
+                $state[$field] = in_array($field, ['post_parent', 'menu_order'], true) ? (int) $post->{$field} : (string) ($post->{$field} ?? '');
             } elseif ($field === 'featured_image') {
                 $state[$field] = (int) get_post_thumbnail_id($id);
             } elseif ($field === 'page_template') {
@@ -268,7 +268,7 @@ final class ObjectState
 
         if ($columns !== []) {
             if (isset($columns['post_date'])) {
-                $columns['post_date_gmt'] = get_gmt_from_date((string) $columns['post_date']);
+                // As stored: a draft keeps an empty GMT date, so that publishing it later dates it then.
                 $columns['edit_date'] = true;
             }
 
@@ -302,6 +302,22 @@ final class ObjectState
     }
 
     /**
+     * Whether anything would lose something if the term went: a child term, or an
+     * object outside the bin.
+     */
+    private static function termInUse(\WP_Term $term): bool
+    {
+        $objects = get_objects_in_term($term->term_id, $term->taxonomy);
+        $children = get_term_children($term->term_id, $term->taxonomy);
+
+        if (is_array($children) && $children !== []) {
+            return true;
+        }
+
+        return is_array($objects) && array_filter($objects, static fn (mixed $id): bool => get_post_status((int) $id) !== 'trash') !== [];
+    }
+
+    /**
      * @param  array<string, mixed>|null  $before
      */
     private static function restoreTerm(string $id, ?array $before): true|WP_Error
@@ -310,6 +326,10 @@ final class ObjectState
 
         if (! $term instanceof \WP_Term || $term->taxonomy === '') {
             return $before === null ? true : Failure::notFound('term', $id);
+        }
+
+        if ($before === null && self::termInUse($term)) {
+            return Failure::invalid(sprintf('Term %d has been used since it was created: it is left in place.', $term->term_id));
         }
 
         $result = $before === null
@@ -348,6 +368,11 @@ final class ObjectState
 
         if (! wp_get_nav_menu_object($id) instanceof \WP_Term) {
             return true;
+        }
+
+        // Its own items are undone first: what is left was added by somebody else.
+        if (! empty(wp_get_nav_menu_items($id, ['post_status' => 'any']))) {
+            return Failure::invalid(sprintf('Menu %d has items added since it was created: it is left in place.', $id));
         }
 
         return wp_delete_nav_menu($id) === true ? true : Failure::invalid(sprintf('WordPress refused to remove menu %d.', $id));

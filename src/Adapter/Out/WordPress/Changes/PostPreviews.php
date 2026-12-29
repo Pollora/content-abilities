@@ -37,6 +37,7 @@ final class PostPreviews
         $data = PostWrite::creation($input, $postType) + [
             'post_name' => '',
             'post_date' => '',
+            'post_date_gmt' => '',
             'post_parent' => 0,
             'menu_order' => 0,
         ];
@@ -76,7 +77,7 @@ final class PostPreviews
 
         // A change of status can give the post its slug and its date.
         if (isset($after['post_status'])) {
-            $after += ['post_name' => $existing->post_name, 'post_date' => $existing->post_date];
+            $after += ObjectState::read(ObjectState::POST, (string) $postId, ['post_name', 'post_date', 'post_date_gmt']) ?? [];
         }
 
         return [

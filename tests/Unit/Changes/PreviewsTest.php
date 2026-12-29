@@ -83,8 +83,8 @@ it('announces the fields an update touches, with what they hold now', function (
 
     [$change] = preview('update-post', ['id' => 5, 'title' => 'New', 'post_status' => 'publish']);
 
-    expect($change['before'])->toBe(['post_title' => 'Old', 'post_status' => 'draft', 'post_name' => '', 'post_date' => ''])
-        ->and($change['after'])->toBe(['post_title' => 'New', 'post_status' => 'publish', 'post_name' => '', 'post_date' => ''])
+    expect($change['before'])->toBe(['post_title' => 'Old', 'post_status' => 'draft', 'post_name' => '', 'post_date' => '', 'post_date_gmt' => ''])
+        ->and($change['after'])->toBe(['post_title' => 'New', 'post_status' => 'publish', 'post_name' => '', 'post_date' => '', 'post_date_gmt' => ''])
         ->and($site->written())->toBe([]);
 });
 

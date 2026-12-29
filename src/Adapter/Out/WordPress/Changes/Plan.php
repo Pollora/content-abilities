@@ -17,9 +17,16 @@ final class Plan
 
     /**
      * @param  Closure(Input): mixed  $changes  A list of changes, or a `WP_Error`.
+     * @return Preview|null Null when an older `pollora/abilities` is in charge, such as
+     *                      the copy of a Pollora project: a plugin bundling this
+     *                      package must not take the site down for it.
      */
-    public static function preview(Closure $changes): Preview
+    public static function preview(Closure $changes): ?Preview
     {
+        if (! class_exists(Preview::class)) {
+            return null;
+        }
+
         return new Preview(
             changes: $changes,
             state: ObjectState::read(...),
