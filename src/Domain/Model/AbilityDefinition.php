@@ -7,6 +7,7 @@ namespace Pollora\ContentAbilities\Domain\Model;
 use Pollora\Abilities\Domain\Model\Ability;
 use Pollora\Abilities\Domain\Model\Behaviour;
 use Pollora\Abilities\Domain\Model\Input;
+use Pollora\Abilities\Domain\Model\Preview;
 use Pollora\Abilities\Domain\Schema\SchemaBuilder;
 use Pollora\ContentAbilities\ContentAbilities;
 
@@ -43,6 +44,7 @@ final class AbilityDefinition
      *                                                         ability explain the refusal instead of just denying it.
      * @param  Behaviour  $behaviour  What the ability does to the site. The package turns
      *                                this into the behaviour hints an MCP client reads.
+     * @param  Preview|null  $preview  For a write, how to tell what it would change.
      */
     private function __construct(
         public readonly string $slug,
@@ -53,6 +55,7 @@ final class AbilityDefinition
         public readonly \Closure $execute,
         public readonly \Closure $permission,
         public readonly Behaviour $behaviour,
+        public readonly ?Preview $preview = null,
     ) {}
 
     /**
@@ -101,6 +104,8 @@ final class AbilityDefinition
      * @param  Behaviour  $behaviour  How the write behaves. Defaults to a non-idempotent
      *                                create; use {@see Behaviour::Updates} for an overwrite
      *                                and {@see Behaviour::Deletes} for a removal.
+     * @param  Preview|null  $preview  How to tell what the write would change. Without it,
+     *                                 pollora/adi takes it for one that cannot be undone.
      * @return self The definition.
      */
     public static function writing(
@@ -112,6 +117,7 @@ final class AbilityDefinition
         \Closure $execute,
         \Closure $permission,
         Behaviour $behaviour = Behaviour::Creates,
+        ?Preview $preview = null,
     ): self {
         return new self(
             $slug,
@@ -122,6 +128,7 @@ final class AbilityDefinition
             $execute,
             $permission,
             $behaviour,
+            $preview,
         );
     }
 

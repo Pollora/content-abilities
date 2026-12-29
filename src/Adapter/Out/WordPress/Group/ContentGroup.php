@@ -7,10 +7,13 @@ namespace Pollora\ContentAbilities\Adapter\Out\WordPress\Group;
 use Pollora\Abilities\Domain\Model\Behaviour;
 use Pollora\Abilities\Domain\Model\Input;
 use Pollora\Abilities\Domain\Schema\SchemaBuilder;
+use Pollora\ContentAbilities\Adapter\Out\WordPress\Changes\Plan;
+use Pollora\ContentAbilities\Adapter\Out\WordPress\Changes\PostPreviews;
 use Pollora\ContentAbilities\Adapter\Out\WordPress\Failure;
 use Pollora\ContentAbilities\Adapter\Out\WordPress\Formatting\PostFormatter;
 use Pollora\ContentAbilities\Adapter\Out\WordPress\Formatting\PostMeta;
 use Pollora\ContentAbilities\Adapter\Out\WordPress\PostTypes;
+use Pollora\ContentAbilities\Adapter\Out\WordPress\PostWrite;
 use Pollora\ContentAbilities\Domain\Contracts\AbilityGroup;
 use Pollora\ContentAbilities\Domain\Model\AbilityCategory;
 use Pollora\ContentAbilities\Domain\Model\AbilityDefinition;
@@ -268,35 +271,13 @@ final class ContentGroup implements AbilityGroup
                     return PostTypes::notAddressable($postType);
                 }
 
-                $prepared = self::preflight($input, $postType, $input->string('post_status', 'draft'), null, null);
+                $prepared = PostWrite::preflight($input, $postType, $input->string('post_status', 'draft'), null, null);
 
                 if ($prepared instanceof \WP_Error) {
                     return $prepared;
                 }
 
-                $postData = [
-                    'post_title' => $input->string('title'),
-                    'post_content' => $input->string('content'),
-                    'post_excerpt' => $input->string('excerpt'),
-                    'post_type' => $postType,
-                    'post_status' => $input->string('post_status', 'draft'),
-                ];
-
-                if ($input->filled('slug')) {
-                    $postData['post_name'] = sanitize_title($input->string('slug'));
-                }
-
-                if ($input->filled('date')) {
-                    $postData['post_date'] = $input->string('date');
-                }
-
-                if ($input->has('parent')) {
-                    $postData['post_parent'] = $input->id('parent');
-                }
-
-                if ($input->has('menu_order')) {
-                    $postData['menu_order'] = $input->integer('menu_order');
-                }
+                $postData = PostWrite::creation($input, $postType);
 
                 $postId = wp_insert_post($postData, true);
 
@@ -323,6 +304,7 @@ final class ContentGroup implements AbilityGroup
                     : Failure::notFound('post', $postId);
             },
             permission: static fn (Input $input): bool => PostTypes::canCreate($input->string('post_type', 'post')),
+            preview: Plan::preview(PostPreviews::createPost(...)),
         );
     }
 
@@ -364,7 +346,7 @@ final class ContentGroup implements AbilityGroup
                     return Failure::notFound('post', $postId);
                 }
 
-                $prepared = self::preflight(
+                $prepared = PostWrite::preflight(
                     $input,
                     $existing->post_type,
                     $input->has('post_status') ? $input->string('post_status') : null,
@@ -376,34 +358,7 @@ final class ContentGroup implements AbilityGroup
                     return $prepared;
                 }
 
-                $postData = ['ID' => $postId];
-
-                // Each field is copied only when the caller mentioned it. A
-                // partial update must not blank the fields it says nothing about.
-                $map = [
-                    'title' => 'post_title',
-                    'content' => 'post_content',
-                    'excerpt' => 'post_excerpt',
-                    'post_status' => 'post_status',
-                ];
-
-                foreach ($map as $inputKey => $column) {
-                    if ($input->has($inputKey)) {
-                        $postData[$column] = $input->string($inputKey);
-                    }
-                }
-
-                if ($input->filled('slug')) {
-                    $postData['post_name'] = sanitize_title($input->string('slug'));
-                }
-
-                if ($input->has('parent')) {
-                    $postData['post_parent'] = $input->id('parent');
-                }
-
-                if ($input->has('menu_order')) {
-                    $postData['menu_order'] = $input->integer('menu_order');
-                }
+                $postData = PostWrite::update($input, $postId);
 
                 $result = wp_update_post($postData, true);
 
@@ -425,6 +380,7 @@ final class ContentGroup implements AbilityGroup
             },
             permission: static fn (Input $input): bool => PostTypes::canEditPost($input->id('id')),
             behaviour: Behaviour::Updates,
+            preview: Plan::preview(PostPreviews::updatePost(...)),
         );
     }
 
@@ -467,6 +423,7 @@ final class ContentGroup implements AbilityGroup
             },
             permission: static fn (Input $input): bool => PostTypes::canDeletePost($input->id('id')),
             behaviour: Behaviour::Deletes,
+            preview: Plan::preview(PostPreviews::deletePost(...)),
         );
     }
 
@@ -506,7 +463,7 @@ final class ContentGroup implements AbilityGroup
                     ));
                 }
 
-                $denied = self::requireTermCapability(
+                $denied = PostWrite::requireTermCapability(
                     $taxonomy,
                     'assign_terms',
                     sprintf('assign terms of the "%s" taxonomy', $taxonomy),
@@ -545,6 +502,7 @@ final class ContentGroup implements AbilityGroup
             },
             permission: static fn (Input $input): bool => PostTypes::canEditPost($input->id('post_id')),
             behaviour: Behaviour::Updates,
+            preview: Plan::preview(PostPreviews::setPostTerms(...)),
         );
     }
 
@@ -556,7 +514,7 @@ final class ContentGroup implements AbilityGroup
      *
      * @param  int  $postId  Post being written to.
      * @param  Input  $input  The ability input.
-     * @param  list<int>|null  $categories  Category IDs {@see self::preflight()} resolved, null when none were asked for.
+     * @param  list<int>|null  $categories  Category IDs {@see PostWrite::preflight()} resolved, null when none were asked for.
      * @return \WP_Error|null An error when a declared field could not be written, null otherwise.
      */
     private static function applySideEffects(int $postId, Input $input, ?array $categories = null): ?\WP_Error
@@ -662,108 +620,6 @@ final class ContentGroup implements AbilityGroup
     }
 
     /**
-     * Check everything a write could be refused for, before anything is written.
-     *
-     * Runs ahead of `wp_insert_post()` and `wp_update_post()` so that a refusal
-     * never leaves a half-written post behind: WordPress itself checks neither
-     * the publish capability nor the term capabilities on those functions.
-     *
-     * @param  Input  $input  The ability input.
-     * @param  string  $postType  Type of the post being written.
-     * @param  string|null  $status  Status the caller asked for, null when not changing it.
-     * @param  string|null  $currentStatus  Status the post has now, null for a new post.
-     * @param  int|null  $postId  The post being updated, null for a new post.
-     * @return list<int>|null|\WP_Error The category IDs to assign (null when none were asked for), or the refusal.
-     */
-    private static function preflight(Input $input, string $postType, ?string $status, ?string $currentStatus, ?int $postId): array|\WP_Error|null
-    {
-        if (in_array($status, ['publish', 'future', 'private'], true) && $status !== $currentStatus) {
-            $object = get_post_type_object($postType);
-
-            if (! $object instanceof \WP_Post_Type || ! current_user_can($object->cap->publish_posts)) {
-                return Failure::forbidden(sprintf(
-                    'give a "%s" the status "%s": that takes the capability to publish this post type',
-                    $postType,
-                    $status,
-                ));
-            }
-        }
-
-        // Meta is validated here, ahead of the write, so that a refused field
-        // does not leave a post saved with the rest of the request applied.
-        $metaChecked = PostMeta::check($postType, $input->map('meta'), $postId);
-
-        if ($metaChecked instanceof \WP_Error) {
-            return $metaChecked;
-        }
-
-        $categories = null;
-
-        // `has()` rather than `filled()`: an empty list on an update means
-        // "remove every category". On creation it carries no instruction, and
-        // the default category WordPress just assigned is left alone.
-        if ($input->filled('categories') || ($postId !== null && $input->has('categories'))) {
-            $denied = self::requireTermCapability('category', 'assign_terms', 'assign categories');
-
-            if ($denied instanceof \WP_Error) {
-                return $denied;
-            }
-
-            $resolved = self::resolveTermSlugs($input->stringList('categories'), 'category', false);
-
-            if (is_wp_error($resolved)) {
-                return $resolved;
-            }
-
-            $categories = $resolved;
-        }
-
-        if ($input->filled('tags')) {
-            $denied = self::requireTermCapability('post_tag', 'assign_terms', 'assign tags');
-
-            if ($denied instanceof \WP_Error) {
-                return $denied;
-            }
-
-            foreach ($input->stringList('tags') as $name) {
-                if (! term_exists($name, 'post_tag')) {
-                    $denied = self::requireTermCapability('post_tag', 'edit_terms', 'create tags');
-
-                    if ($denied instanceof \WP_Error) {
-                        return $denied;
-                    }
-
-                    break;
-                }
-            }
-        }
-
-        return $categories;
-    }
-
-    /**
-     * Refuse unless the current user holds one of a taxonomy's capabilities.
-     *
-     * @param  string  $taxonomy  Taxonomy slug.
-     * @param  string  $capability  Key of the taxonomy's `cap` object, such as `assign_terms` or `edit_terms`.
-     * @param  string  $action  What is being attempted, phrased as an infinitive without "to".
-     * @return \WP_Error|null The refusal, null when allowed.
-     */
-    private static function requireTermCapability(string $taxonomy, string $capability, string $action): ?\WP_Error
-    {
-        $object = get_taxonomy($taxonomy);
-
-        if (! $object instanceof \WP_Taxonomy) {
-            return Failure::invalid(sprintf(
-                'Unknown taxonomy "%s". Call get-taxonomies to see what this site registers.',
-                $taxonomy,
-            ));
-        }
-
-        return current_user_can($object->cap->{$capability}) ? null : Failure::forbidden($action);
-    }
-
-    /**
      * Build a `tax_query` from the generic `terms` map.
      *
      * The map is taxonomy slug to a list of term slugs. Unknown taxonomies are
@@ -843,34 +699,19 @@ final class ContentGroup implements AbilityGroup
      */
     private static function resolveTermSlugs(array $slugs, string $taxonomy, bool $createMissing): array|\WP_Error
     {
-        $ids = [];
-        $missing = [];
-
-        foreach ($slugs as $slug) {
-            $term = get_term_by('slug', $slug, $taxonomy);
-
-            if ($term instanceof \WP_Term) {
-                $ids[] = $term->term_id;
-            } else {
-                $missing[] = $slug;
-            }
-        }
+        ['ids' => $ids, 'missing' => $missing] = PostWrite::findTermSlugs($slugs, $taxonomy);
 
         if ($missing === []) {
             return $ids;
         }
 
         if (! $createMissing) {
-            return Failure::invalid(sprintf(
-                'No term in "%s" matches these slugs: %s. Call get-terms to list them, or pass create_missing=true.',
-                $taxonomy,
-                implode(', ', $missing),
-            ));
+            return PostWrite::unknownTerms($taxonomy, $missing);
         }
 
         // Everything that can be refused is refused before the first term is
         // created: the capability, once, for the whole batch.
-        $denied = self::requireTermCapability(
+        $denied = PostWrite::requireTermCapability(
             $taxonomy,
             'edit_terms',
             sprintf('create terms in the "%s" taxonomy', $taxonomy),

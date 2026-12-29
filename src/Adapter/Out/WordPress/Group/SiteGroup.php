@@ -7,6 +7,8 @@ namespace Pollora\ContentAbilities\Adapter\Out\WordPress\Group;
 use Pollora\Abilities\Domain\Model\Behaviour;
 use Pollora\Abilities\Domain\Model\Input;
 use Pollora\Abilities\Domain\Schema\SchemaBuilder;
+use Pollora\ContentAbilities\Adapter\Out\WordPress\Changes\ObjectState;
+use Pollora\ContentAbilities\Adapter\Out\WordPress\Changes\Plan;
 use Pollora\ContentAbilities\Adapter\Out\WordPress\Failure;
 use Pollora\ContentAbilities\Adapter\Out\WordPress\Formatting\FieldDiscovery;
 use Pollora\ContentAbilities\Adapter\Out\WordPress\Formatting\PostMeta;
@@ -210,15 +212,10 @@ final class SiteGroup implements AbilityGroup
                 ->string('option_value', 'New value.', required: true)
                 ->toArray(),
             execute: static function (Input $input): array|\WP_Error {
-                $name = $input->string('option_name');
-                $allowed = self::writableOptions();
+                $name = self::writableOption($input->string('option_name'));
 
-                if (! in_array($name, $allowed, true)) {
-                    return Failure::forbidden(sprintf(
-                        'write the option "%s". This connector may only write: %s',
-                        $name,
-                        implode(', ', $allowed),
-                    ));
+                if ($name instanceof \WP_Error) {
+                    return $name;
                 }
 
                 update_option($name, sanitize_text_field($input->string('option_value')));
@@ -227,7 +224,28 @@ final class SiteGroup implements AbilityGroup
             },
             permission: static fn (): bool => current_user_can('manage_options'),
             behaviour: Behaviour::Updates,
+            preview: Plan::preview(static function (Input $input): array|\WP_Error {
+                $name = self::writableOption($input->string('option_name'));
+
+                return $name instanceof \WP_Error
+                    ? $name
+                    : [Plan::update(ObjectState::OPTION, $name, ['value' => sanitize_text_field($input->string('option_value'))])];
+            }),
         );
+    }
+
+    /**
+     * @return string|\WP_Error The option when it may be written, the refusal otherwise.
+     */
+    private static function writableOption(string $name): string|\WP_Error
+    {
+        $allowed = self::writableOptions();
+
+        return in_array($name, $allowed, true) ? $name : Failure::forbidden(sprintf(
+            'write the option "%s". This connector may only write: %s',
+            $name,
+            implode(', ', $allowed),
+        ));
     }
 
     /**

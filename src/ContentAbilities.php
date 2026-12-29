@@ -10,6 +10,7 @@ use Pollora\Abilities\Application\Service\RegisterAbilityService;
 use Pollora\Abilities\Domain\Contracts\ExposurePolicy;
 use Pollora\Abilities\Domain\Model\Ability;
 use Pollora\Abilities\Domain\Model\AbilityCategory as RegisteredCategory;
+use Pollora\Abilities\Domain\Model\Preview;
 use Pollora\ContentAbilities\Adapter\Out\WordPress\Group\ContentGroup;
 use Pollora\ContentAbilities\Adapter\Out\WordPress\Group\MediaGroup;
 use Pollora\ContentAbilities\Adapter\Out\WordPress\Group\NavigationGroup;
@@ -152,18 +153,25 @@ final class ContentAbilities
 
     private function toAbility(AbilityDefinition $definition): Ability
     {
-        return Ability::create(
-            name: $this->policy->name($definition->slug),
-            label: $definition->label,
-            description: $definition->description,
-            category: $this->policy->category($definition->category->value),
-            inputSchema: $definition->inputSchema,
-            execute: $definition->execute,
-            permission: $this->policy->guard($definition->behaviour, $definition->permission),
-            behaviour: $definition->behaviour,
+        $arguments = [
+            'name' => $this->policy->name($definition->slug),
+            'label' => $definition->label,
+            'description' => $definition->description,
+            'category' => $this->policy->category($definition->category->value),
+            'inputSchema' => $definition->inputSchema,
+            'execute' => $definition->execute,
+            'permission' => $this->policy->guard($definition->behaviour, $definition->permission),
+            'behaviour' => $definition->behaviour,
             // What the discovery of the MCP Adapter looks for.
-            meta: ['mcp' => ['public' => true, 'type' => 'tool']],
-        );
+            'meta' => ['mcp' => ['public' => true, 'type' => 'tool']],
+        ];
+
+        // Named only when there is one: an older pollora/abilities has no such parameter.
+        if ($definition->preview instanceof Preview) {
+            $arguments['preview'] = $definition->preview;
+        }
+
+        return Ability::create(...$arguments);
     }
 
     private function label(AbilityCategory $category): string
