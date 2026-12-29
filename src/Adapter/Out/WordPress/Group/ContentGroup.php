@@ -279,7 +279,7 @@ final class ContentGroup implements AbilityGroup
 
                 $postData = PostWrite::creation($input, $postType);
 
-                $postId = wp_insert_post($postData, true);
+                $postId = wp_insert_post(wp_slash($postData), true);
 
                 if (is_wp_error($postId)) {
                     return Failure::fromWordPress($postId, 'create the post');
@@ -360,7 +360,7 @@ final class ContentGroup implements AbilityGroup
 
                 $postData = PostWrite::update($input, $postId);
 
-                $result = wp_update_post($postData, true);
+                $result = wp_update_post(wp_slash($postData), true);
 
                 if (is_wp_error($result)) {
                     return Failure::fromWordPress($result, 'update the post');
@@ -547,7 +547,7 @@ final class ContentGroup implements AbilityGroup
         // ones that do not exist, which is the behaviour editors expect of tags
         // and do not expect of categories.
         if ($input->filled('tags')) {
-            wp_set_post_tags($postId, $input->stringList('tags'));
+            wp_set_post_tags($postId, wp_slash($input->stringList('tags')));
         }
 
         // Meta goes through PostMeta, which accepts only declared fields and
@@ -724,7 +724,7 @@ final class ContentGroup implements AbilityGroup
         $created = [];
 
         foreach (array_unique($missing) as $slug) {
-            $term = wp_insert_term($slug, $taxonomy);
+            $term = wp_insert_term(wp_slash($slug), $taxonomy);
 
             if (is_wp_error($term)) {
                 // WordPress can still refuse one term (a name already used by

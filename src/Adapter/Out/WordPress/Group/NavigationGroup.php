@@ -215,7 +215,7 @@ final class NavigationGroup implements AbilityGroup
                     return Failure::invalid(sprintf('A menu named "%s" already exists.', $name));
                 }
 
-                $menuId = wp_create_nav_menu($name);
+                $menuId = wp_create_nav_menu(wp_slash($name));
 
                 if (is_wp_error($menuId)) {
                     return Failure::fromWordPress($menuId, 'create the menu');
@@ -298,7 +298,7 @@ final class NavigationGroup implements AbilityGroup
                     $itemData['menu-item-position'] = $input->integer('position', min: 0);
                 }
 
-                $itemId = wp_update_nav_menu_item($menu->term_id, 0, $itemData);
+                $itemId = wp_update_nav_menu_item($menu->term_id, 0, wp_slash($itemData));
 
                 if (is_wp_error($itemId)) {
                     return Failure::fromWordPress($itemId, 'add the menu item');
@@ -386,7 +386,7 @@ final class NavigationGroup implements AbilityGroup
                     'menu-item-status' => 'publish',
                 ];
 
-                $result = wp_update_nav_menu_item($menu->term_id, $itemId, $itemData);
+                $result = wp_update_nav_menu_item($menu->term_id, $itemId, wp_slash($itemData));
 
                 if (is_wp_error($result)) {
                     return Failure::fromWordPress($result, 'update the menu item');

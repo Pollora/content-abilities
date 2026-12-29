@@ -274,6 +274,15 @@ final class ObjectState
 
             $updated = wp_update_post(wp_slash(['ID' => $id] + $columns), true);
 
+            // The earlier template is one the theme lacks, as before a repair: WordPress
+            // saves the columns only without it, so it goes back after them.
+            if (is_wp_error($updated) && $updated->get_error_code() === 'invalid_page_template') {
+                $template = (string) get_post_meta($id, '_wp_page_template', true);
+                delete_post_meta($id, '_wp_page_template');
+                $updated = wp_update_post(wp_slash(['ID' => $id] + $columns), true);
+                update_post_meta($id, '_wp_page_template', wp_slash(is_wp_error($updated) ? $template : (string) ($before['page_template'] ?? $template)));
+            }
+
             if (is_wp_error($updated)) {
                 return Failure::fromWordPress($updated, 'restore the post');
             }

@@ -277,7 +277,7 @@ final class MediaGroup implements AbilityGroup
                     ['name' => $fileName, 'tmp_name' => $temporaryFile],
                     $input->id('post_id'),
                     null,
-                    $postData,
+                    wp_slash($postData),
                 );
 
                 if (is_wp_error($attachmentId)) {
@@ -290,7 +290,7 @@ final class MediaGroup implements AbilityGroup
                     update_post_meta(
                         $attachmentId,
                         '_wp_attachment_image_alt',
-                        sanitize_text_field($input->string('alt_text')),
+                        wp_slash(sanitize_text_field($input->string('alt_text'))),
                     );
                 }
 
@@ -351,7 +351,7 @@ final class MediaGroup implements AbilityGroup
                 }
 
                 if (count($postData) > 1) {
-                    $result = wp_update_post($postData, true);
+                    $result = wp_update_post(wp_slash($postData), true);
 
                     if (is_wp_error($result)) {
                         return Failure::fromWordPress($result, 'update the attachment');
@@ -362,7 +362,7 @@ final class MediaGroup implements AbilityGroup
                     update_post_meta(
                         $attachmentId,
                         '_wp_attachment_image_alt',
-                        sanitize_text_field($input->string('alt_text')),
+                        wp_slash(sanitize_text_field($input->string('alt_text'))),
                     );
                 }
 

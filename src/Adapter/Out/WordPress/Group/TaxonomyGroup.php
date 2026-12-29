@@ -224,7 +224,7 @@ final class TaxonomyGroup implements AbilityGroup
                     $args['parent'] = $input->id('parent');
                 }
 
-                $created = wp_insert_term($input->string('name'), $taxonomy, $args);
+                $created = wp_insert_term(wp_slash($input->string('name')), $taxonomy, wp_slash($args));
 
                 if (is_wp_error($created)) {
                     return Failure::fromWordPress($created, 'create the term');
