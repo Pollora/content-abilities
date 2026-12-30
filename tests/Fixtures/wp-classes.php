@@ -40,6 +40,8 @@ if (! class_exists('WP_Post')) {
 
         public string $post_date = '';
 
+        public string $post_date_gmt = '';
+
         public string $post_modified = '';
 
         public int $post_author = 0;

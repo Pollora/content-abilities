@@ -188,3 +188,12 @@ it('leaves a created term or menu in place once somebody else relies on it', fun
 it('builds a preview that can restore', function (): void {
     expect(Plan::preview(static fn (): array => []))->not->toBeNull();
 });
+
+it('reports no date for a draft that has none of its own', function (string $gmt, string $expected): void {
+    $this->site->post(6, ['post_date' => '2026-12-30 08:00:00', 'post_date_gmt' => $gmt]);
+
+    expect(ObjectState::read('post', '6', ['post_date', 'post_date_gmt']))->toBe(['post_date' => $expected, 'post_date_gmt' => $gmt]);
+})->with([
+    'never dated: WordPress redates it at every save' => ['0000-00-00 00:00:00', ''],
+    'dated' => ['2026-12-30 07:00:00', '2026-12-30 08:00:00'],
+]);

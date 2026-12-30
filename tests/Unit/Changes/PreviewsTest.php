@@ -255,3 +255,16 @@ it('announces an option with the value it has now', function (): void {
 
     expect($change)->toMatchArray(['type' => 'option', 'id' => 'blogname', 'before' => ['value' => 'Before'], 'after' => ['value' => 'After']]);
 });
+
+it('keeps the dates the bin would give a draft that had none, so that they can be undone', function (): void {
+    if (! defined('EMPTY_TRASH_DAYS')) {
+        define('EMPTY_TRASH_DAYS', 30);
+    }
+
+    aSite()->post(6, ['post_status' => 'draft', 'post_name' => '', 'post_date' => '2026-12-30 08:00:00', 'post_date_gmt' => '0000-00-00 00:00:00']);
+
+    [$binned] = preview('delete-post', ['id' => 6]);
+
+    expect($binned['before'])->toMatchArray(['post_date' => '', 'post_date_gmt' => '0000-00-00 00:00:00'])
+        ->and($binned['after'])->toMatchArray(['post_date' => '', 'post_date_gmt' => '0000-00-00 00:00:00']);
+});

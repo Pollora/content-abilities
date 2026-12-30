@@ -107,10 +107,17 @@ final class PostPreviews
             return Failure::invalid(sprintf('Post %d is already in the bin.', $postId));
         }
 
-        return [Plan::update(ObjectState::POST, $postId, [
+        $after = [
             'post_status' => 'trash',
             'post_name' => $post->post_name.'__trashed',
-        ])];
+        ];
+
+        // The bin dates a post that had no date: kept here, so that taking it out can undo that too.
+        if (ObjectState::isFloating($post)) {
+            $after += ['post_date' => '', 'post_date_gmt' => $post->post_date_gmt];
+        }
+
+        return [Plan::update(ObjectState::POST, $postId, $after)];
     }
 
     /**

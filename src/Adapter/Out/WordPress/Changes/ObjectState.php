@@ -87,6 +87,14 @@ final class ObjectState
     }
 
     /**
+     * Whether the post has no date of its own yet, as a draft that was never dated.
+     */
+    public static function isFloating(\WP_Post $post): bool
+    {
+        return $post->post_date_gmt === '0000-00-00 00:00:00';
+    }
+
+    /**
      * @param  list<string>  $fields
      * @return array<string, mixed>|null
      */
@@ -102,7 +110,12 @@ final class ObjectState
 
         foreach ($fields as $field) {
             if (in_array($field, self::POST_COLUMNS, true)) {
-                $state[$field] = in_array($field, ['post_parent', 'menu_order'], true) ? (int) $post->{$field} : (string) ($post->{$field} ?? '');
+                $state[$field] = match (true) {
+                    in_array($field, ['post_parent', 'menu_order'], true) => (int) $post->{$field},
+                    // WordPress redates a draft that has no GMT date at every save: its date says nothing.
+                    $field === 'post_date' && self::isFloating($post) => '',
+                    default => (string) ($post->{$field} ?? ''),
+                };
             } elseif ($field === 'featured_image') {
                 $state[$field] = (int) get_post_thumbnail_id($id);
             } elseif ($field === 'page_template') {

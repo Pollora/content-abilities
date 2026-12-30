@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-30
+
+### Fixed
+
+- The date of a draft that has none of its own is read as empty: WordPress redates such a draft at every save, which made an unchanged post look changed since it was written.
+- Undoing a move to the bin gives an undated draft no date again.
+
 ## [0.2.1] - 2026-12-29
 
 ### Fixed
