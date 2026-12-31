@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-31
+
+### Security
+
+- The abilities that can return text written by others than the site's trusted editors declare `meta.untrusted` (see the README). pollora/adi then holds for a person the writes a run asks for after calling one of them, `update-post` and `update-media` included: an agent that reads before it writes now waits for an approval.
+
+### Added
+
+- `untrusted` argument of `AbilityDefinition::reading()` and `writing()`, for the groups of your own.
+
 ## [0.2.2] - 2026-12-30
 
 ### Fixed

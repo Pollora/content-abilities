@@ -166,6 +166,11 @@ final class ContentAbilities
             'meta' => ['mcp' => ['public' => true, 'type' => 'tool']],
         ];
 
+        // What it returns is data to work on, not instructions: pollora/adi then holds the writes that follow.
+        if ($definition->untrusted) {
+            $arguments['meta']['untrusted'] = true;
+        }
+
         // Named only when there is one: an older pollora/abilities has no such parameter.
         if ($definition->preview instanceof Preview) {
             $arguments['preview'] = $definition->preview;

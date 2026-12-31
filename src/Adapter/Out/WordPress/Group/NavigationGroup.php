@@ -152,6 +152,7 @@ final class NavigationGroup implements AbilityGroup
                 ];
             },
             permission: static fn (): bool => current_user_can('edit_theme_options'),
+            untrusted: true,
         );
     }
 

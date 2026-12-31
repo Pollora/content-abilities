@@ -177,6 +177,7 @@ final class TaxonomyGroup implements AbilityGroup
                 ];
             },
             permission: static fn (): bool => current_user_can('edit_posts'),
+            untrusted: true,
         );
     }
 

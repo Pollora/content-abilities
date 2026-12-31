@@ -45,6 +45,8 @@ final class AbilityDefinition
      * @param  Behaviour  $behaviour  What the ability does to the site. The package turns
      *                                this into the behaviour hints an MCP client reads.
      * @param  Preview|null  $preview  For a write, how to tell what it would change.
+     * @param  bool  $untrusted  Whether what it returns can hold text written by others than the
+     *                           site's trusted editors. Published as `meta.untrusted`.
      */
     private function __construct(
         public readonly string $slug,
@@ -56,6 +58,7 @@ final class AbilityDefinition
         public readonly \Closure $permission,
         public readonly Behaviour $behaviour,
         public readonly ?Preview $preview = null,
+        public readonly bool $untrusted = false,
     ) {}
 
     /**
@@ -68,6 +71,7 @@ final class AbilityDefinition
      * @param  array<string, mixed>  $inputSchema  JSON Schema of the accepted input.
      * @param  \Closure(Input): mixed  $execute  Ability body.
      * @param  \Closure(Input): (bool|\WP_Error)  $permission  Capability check.
+     * @param  bool  $untrusted  Whether the result can hold text written by others than the site's trusted editors.
      * @return self The definition.
      */
     public static function reading(
@@ -78,6 +82,7 @@ final class AbilityDefinition
         array $inputSchema,
         \Closure $execute,
         \Closure $permission,
+        bool $untrusted = false,
     ): self {
         return new self(
             $slug,
@@ -88,6 +93,7 @@ final class AbilityDefinition
             $execute,
             $permission,
             Behaviour::Reads,
+            untrusted: $untrusted,
         );
     }
 
@@ -106,6 +112,7 @@ final class AbilityDefinition
      *                                and {@see Behaviour::Deletes} for a removal.
      * @param  Preview|null  $preview  How to tell what the write would change. Without it,
      *                                 pollora/adi takes it for one that cannot be undone.
+     * @param  bool  $untrusted  Whether the result can hold text written by others than the site's trusted editors.
      * @return self The definition.
      */
     public static function writing(
@@ -118,6 +125,7 @@ final class AbilityDefinition
         \Closure $permission,
         Behaviour $behaviour = Behaviour::Creates,
         ?Preview $preview = null,
+        bool $untrusted = false,
     ): self {
         return new self(
             $slug,
@@ -129,6 +137,7 @@ final class AbilityDefinition
             $permission,
             $behaviour,
             $preview,
+            $untrusted,
         );
     }
 
