@@ -198,6 +198,7 @@ final class MediaGroup implements AbilityGroup
                 ];
             },
             permission: static fn (): bool => current_user_can('upload_files'),
+            untrusted: true,
         );
     }
 
@@ -312,6 +313,7 @@ final class MediaGroup implements AbilityGroup
                 return $postId === 0 || PostTypes::canEditPost($postId);
             },
             preview: Plan::preview(MediaPreviews::uploadFromUrl(...)),
+            untrusted: true,
         );
     }
 
@@ -375,6 +377,7 @@ final class MediaGroup implements AbilityGroup
             permission: static fn (Input $input): bool => PostTypes::canEditPost($input->id('id')),
             behaviour: Behaviour::Updates,
             preview: Plan::preview(MediaPreviews::updateMedia(...)),
+            untrusted: true,
         );
     }
 

@@ -107,6 +107,7 @@ final class UserGroup implements AbilityGroup
                 ];
             },
             permission: static fn (): bool => current_user_can('list_users'),
+            untrusted: true,
         );
     }
 
@@ -133,6 +134,7 @@ final class UserGroup implements AbilityGroup
                     : Failure::notFound('user', $input->id('id'));
             },
             permission: static fn (): bool => current_user_can('list_users'),
+            untrusted: true,
         );
     }
 

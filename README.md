@@ -33,6 +33,24 @@ Removing for good cannot be undone: deleting a term, a media file or a menu item
 
 A group of your own gives its writing abilities a `Preview` through the `preview` argument of `AbilityDefinition::writing()`. Without one, pollora/adi takes the ability for one that cannot be undone.
 
+## Content written by others
+
+A post, a caption, a tag name or a display name may have been written by someone the site does not trust to give instructions: a contributor, a visitor who registered, the metadata of an imported image. The abilities that can return such text declare `'untrusted' => true` in their `meta`:
+
+| Group | Declared untrusted |
+| --- | --- |
+| Content | `get-posts`, `get-post`, `get-pages`, `update-post`, `set-post-terms` |
+| Taxonomies | `get-terms` |
+| Media | `get-media`, `upload-media-from-url`, `update-media` |
+| Navigation | `get-menu-items` (an item with no title of its own takes the title of what it links to) |
+| Users | `get-users`, `get-user` |
+
+[pollora/adi](https://github.com/Pollora/adi) names their results as data to the model, and once a run has called one, every write it asks for afterwards waits for a person. That includes a second `update-post`: it answers with the whole post. Other consumers ignore the flag.
+
+The other abilities answer with identifiers, with what the call itself sent (`create-post`, `create-term`, `create-menu`, `update-option`; the address of a featured image the caller chose included), or with what only the code and the administrators of the site write (taxonomies, post types and their fields, menus and locations, site information). Widening a filter can change that: a writable option or a field source that holds what visitors wrote is yours to judge.
+
+No ability reads comments. A group of your own declares the flag with the `untrusted` argument of `AbilityDefinition::reading()` or `writing()`.
+
 ## Filters
 
 | Filter | Decides |

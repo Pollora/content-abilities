@@ -158,6 +158,7 @@ final class ContentGroup implements AbilityGroup
                 ];
             },
             permission: static fn (Input $input): bool => PostTypes::canRead($input->string('post_type', 'post')),
+            untrusted: true,
         );
     }
 
@@ -186,6 +187,7 @@ final class ContentGroup implements AbilityGroup
                     : Failure::notFound('post', $input->id('id'));
             },
             permission: static fn (Input $input): bool => PostTypes::canReadPost($input->id('id')),
+            untrusted: true,
         );
     }
 
@@ -231,6 +233,7 @@ final class ContentGroup implements AbilityGroup
                 ];
             },
             permission: static fn (): bool => PostTypes::canRead('page'),
+            untrusted: true,
         );
     }
 
@@ -381,6 +384,7 @@ final class ContentGroup implements AbilityGroup
             permission: static fn (Input $input): bool => PostTypes::canEditPost($input->id('id')),
             behaviour: Behaviour::Updates,
             preview: Plan::preview(PostPreviews::updatePost(...)),
+            untrusted: true,
         );
     }
 
@@ -503,6 +507,7 @@ final class ContentGroup implements AbilityGroup
             permission: static fn (Input $input): bool => PostTypes::canEditPost($input->id('post_id')),
             behaviour: Behaviour::Updates,
             preview: Plan::preview(PostPreviews::setPostTerms(...)),
+            untrusted: true,
         );
     }
 
